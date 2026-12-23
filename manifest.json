@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "WeChat Visual Studio · 公众号自由排版工坊",
+  "version": "1.2.0",
+  "description": "开源、零 VIP 的微信公众号可视化排版插件：自由组件与横向滑动长图排版、导入 HTML 智能改字换图、微信合规自检与一键修复、LLM 微信内嵌代码提示词生成器、本地索引图库，以及公众号网页专用右键高清原图 (/0) 嗅探器。",
+  "permissions": [
+    "storage",
+    "clipboardWrite",
+    "contextMenus",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://mp.weixin.qq.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mp.weixin.qq.com/*"],
+      "js": ["content_sniffer.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "打开公众号自由排版工坊"
+  }
+}

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeChat Visual Studio · 公众号自由排版工坊 v1.2</title>
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <!-- 顶部工具栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <strong>公众号自由排版工坊</strong>
+      <span class="brand-tag">v1.2 · 开源零 VIP</span>
+    </div>
+    <div class="top-actions">
+      <label class="btn ghost small">
+        导入 SVG/HTML/MD
+        <input id="importBlockFile" type="file" accept=".svg,.html,.htm,.md,.txt" hidden />
+      </label>
+      <button id="btnOpenAssets" class="btn ghost small" type="button">本地图库</button>
+      <button id="btnOpenPrompt" class="btn ghost small" type="button">LLM 提示词生成</button>
+      <label class="btn ghost small">
+        打开工程
+        <input id="importProjectFile" type="file" accept=".json" hidden />
+      </label>
+      <button id="btnExportJson" class="btn ghost small" type="button">保存工程</button>
+      <button id="btnExportHtml" class="btn ghost small" type="button">导出 HTML</button>
+      <button id="btnCopySelected" class="btn outline small" type="button">复制当前区块</button>
+      <button id="btnCopyAll" class="btn primary small" type="button">一键复制整篇（去公众号 Ctrl+V）</button>
+    </div>
+  </header>
+
+  <!-- 三栏工作台 -->
+  <main class="workbench">
+    <!-- 左栏：组件库 -->
+    <aside class="sidebar left">
+      <div class="panel-title">组件素材库（点击添加）</div>
+      <div class="block-lib" id="blockLibrary">
+        <button type="button" class="lib-card" data-add="title">
+          <span class="lib-icon">T</span>
+          <div>
+            <div class="lib-name">章节标题</div>
+            <div class="lib-desc">竖条装饰 / 衬线留白</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card" data-add="paragraph">
+          <span class="lib-icon">¶</span>
+          <div>
+            <div class="lib-name">正文段落</div>
+            <div class="lib-desc">微信舒适字号与行高</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card" data-add="quote">
+          <span class="lib-icon">“</span>
+          <div>
+            <div class="lib-name">引用金句</div>
+            <div class="lib-desc">浅底灰边导读卡片</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card" data-add="image">
+          <span class="lib-icon">图</span>
+          <div>
+            <div class="lib-name">单图卡片</div>
+            <div class="lib-desc">支持素材库链接与图注</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card highlight" data-add="scroll_gallery">
+          <span class="lib-icon">⇄</span>
+          <div>
+            <div class="lib-name">横向滑动长图 / 滚动图</div>
+            <div class="lib-desc">纯内联零 JS 滑动画廊，直接粘微信</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card" data-add="svg">
+          <span class="lib-icon">✦</span>
+          <div>
+            <div class="lib-name">自定义 SVG / HTML</div>
+            <div class="lib-desc">导入后支持智能提取改字/换图</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card" data-add="code">
+          <span class="lib-icon">&lt;/&gt;</span>
+          <div>
+            <div class="lib-name">合规代码块</div>
+            <div class="lib-desc">带横向滚动与 #1.8 豁免</div>
+          </div>
+        </button>
+        <button type="button" class="lib-card" data-add="divider">
+          <span class="lib-icon">—</span>
+          <div>
+            <div class="lib-name">极简分隔线</div>
+            <div class="lib-desc">居中细线 + 留白间距</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="panel-title mt">快速工作流</div>
+      <ol class="mini-steps">
+        <li>在公众号后台对素材图<strong>右键 → 嗅探高清原图 (/0)</strong>，自动同步至「本地图库」。</li>
+        <li>用<strong>「LLM 提示词生成」</strong>生成微信兼容代码，导入后可在右侧直接可视化改字/换图。</li>
+        <li>点右上角<strong>「一键复制整篇」</strong>，切回公众号任意光标处按 <strong>Ctrl+V</strong>。</li>
+      </ol>
+
+      <div class="danger-row">
+        <button id="btnResetDemo" type="button" class="btn ghost small full">恢复示例模板</button>
+        <button id="btnClearAll" type="button" class="btn ghost small full">清空画布</button>
+      </div>
+    </aside>
+
+    <!-- 中栏：模拟手机画布 -->
+    <section class="canvas-col">
+      <div class="canvas-toolbar">
+        <span class="canvas-hint" id="canvasStats">0 个区块</span>
+        <div class="width-switch">
+          <button type="button" class="pill active" data-width="390">手机 390px</button>
+          <button type="button" class="pill" data-width="677">PC 677px</button>
+        </div>
+      </div>
+
+      <div class="phone-stage" id="phoneStage" style="max-width:390px;">
+        <div class="phone-inner" id="canvasList"></div>
+      </div>
+    </section>
+
+    <!-- 右栏：属性编辑 & 合规自检 -->
+    <aside class="sidebar right">
+      <div class="panel-title">区块属性编辑</div>
+      <div id="inspector" class="inspector-body">
+        <p class="empty-tip">请在中间画布点击任意区块进行编辑。</p>
+      </div>
+
+      <div class="panel-title-row mt">
+        <div class="panel-title" style="margin:0;">微信规范自检</div>
+        <button id="btnAutoFix" type="button" class="btn outline tiny">一键自动修复</button>
+      </div>
+      <div id="auditBox" class="audit-box"></div>
+    </aside>
+  </main>
+
+  <!-- 弹窗 1：本地索引图库 -->
+  <div id="assetModal" class="modal-backdrop" hidden>
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <strong>本地索引图库（微信高清原图 URL 缓存）</strong>
+          <div class="modal-sub">支持公众号右键嗅探自动入库、按标签检索，一键复制或填入当前区块</div>
+        </div>
+        <button type="button" class="modal-close" data-close="assetModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="asset-add-row">
+          <input id="assetNameInput" type="text" placeholder="素材名称（如：圣诞红盒底图）" />
+          <input id="assetUrlInput" type="url" placeholder="粘贴 mmbiz.qpic.cn 链接（自动转 /0 原图）" />
+          <input id="assetTagsInput" type="text" placeholder="标签，逗号分隔（如：圣诞,封面）" />
+          <button id="btnAddAsset" type="button" class="btn primary small">入库</button>
+        </div>
+        <div class="asset-search-row">
+          <input id="assetSearchInput" type="search" placeholder="按名称、标签或 URL 关键词检索..." />
+          <span id="assetCountLabel" class="muted-text">0 条素材</span>
+        </div>
+        <div id="assetGrid" class="asset-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：LLM 微信内嵌代码提示词生成器 -->
+  <div id="promptModal" class="modal-backdrop" hidden>
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <strong>LLM 微信内嵌代码提示词生成器</strong>
+          <div class="modal-sub">自动补全微信兼容约束与 <code>data-wx-editable</code> 可编辑标记，让任意大模型一次生成可粘贴、可二次修改的 HTML/SVG</div>
+        </div>
+        <button type="button" class="modal-close" data-close="promptModal">×</button>
+      </div>
+      <div class="modal-body prompt-layout">
+        <div class="prompt-form">
+          <div class="field">
+            <label>主题与用途</label>
+            <input id="pTheme" type="text" value="圣诞节动态贺卡 / 品牌致谢信" placeholder="例如：冬至节气海报、新品发布长图" />
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>画幅比例</label>
+              <select id="pRatio">
+                <option value="9:16 竖屏海报（viewBox 750x1334）">9:16 竖屏海报（750×1334）</option>
+                <option value="3:4 杂志卡片（viewBox 750x1000）">3:4 杂志卡片（750×1000）</option>
+                <option value="16:9 顶栏横幅（viewBox 750x422）">16:9 顶栏横幅（750×422）</option>
+                <option value="自适应多段图文卡片（max-width 677px）">自适应多段图文卡片</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>动效与交互</label>
+              <select id="pMotion">
+                <option value="纯 SVG SMIL 柔和微动效（飘雪/流光/呼吸感）">纯 SVG SMIL 柔和微动效</option>
+                <option value="SVG 点击展开/切换交互（begin='click+touchstart'）">点击展开/切换交互</option>
+                <option value="横向滑动长图画廊（overflow-x:auto，零 JS）">横向滑动长图画廊</option>
+                <option value="静态极简杂志排版（无动画）">静态极简杂志排版</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>视觉风格与配色</label>
+            <input id="pStyle" type="text" value="Pinterest/Behance 胶片颗粒杂志风，高级留白，暖金与深松绿配色，无多余 Logo" />
+          </div>
+          <div class="field">
+            <label>核心文案与落款（换行分隔）</label>
+            <textarea id="pCopy" rows="3">主标题：MERRY CHRISTMAS · 圣诞快乐
+正文：感谢这一年的并肩同行，愿温暖与好运常伴左右。
+落款：2026.12 · 敬上</textarea>
+          </div>
+          <div class="field">
+            <label>底图槽位数量</label>
+            <select id="pImageSlots">
+              <option value="1">1 张背景/主图（使用 REPLACE_WITH_WX_IMAGE_URL 占位）</option>
+              <option value="0">0 张（纯矢量/色块绘制，无需上传底图）</option>
+              <option value="3">3 张（多图/横向滑动图，依次占位）</option>
+            </select>
+          </div>
+          <div class="check-group">
+            <label><input id="cInlineOnly" type="checkbox" checked /> 强制纯内联 CSS（禁用 &lt;style&gt; / &lt;script&gt;）</label>
+            <label><input id="cNoBase64" type="checkbox" checked /> 禁用 Base64 与复合 linear-gradient+url()</label>
+            <label><input id="cEditableSlots" type="checkbox" checked /> 预埋 data-wx-editable="text|image" 便于工坊直接修改</label>
+            <label><input id="cPreRule" type="checkbox" checked /> 遵守微信 #1.8 pre 规范与无 id 冲突规范</label>
+          </div>
+        </div>
+        <div class="prompt-preview-col">
+          <div class="panel-title-row">
+            <div class="panel-title" style="margin:0;">生成的提示词（可直接发给 Gemini / ChatGPT / Claude）</div>
+            <button id="btnCopyPrompt" type="button" class="btn primary small">一键复制提示词</button>
+          </div>
+          <textarea id="promptOutput" class="prompt-output" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏的富文本复制容器 -->
+  <div id="copySandbox" aria-hidden="true" style="position:fixed;left:-99999px;top:0;opacity:0;pointer-events:none;"></div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="studio.js"></script>
+</body>
+</html>

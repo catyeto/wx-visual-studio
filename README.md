@@ -8,7 +8,7 @@
 
 ---
 
-## 核心特性（v1.2.0）
+## 核心特性（v1.7.0）
 
 - **仿秀米富文本复制**：基于 `ClipboardItem`（`text/html` MIME）+ 隐藏 DOM 选区兜底，所有样式自动内联；复制后可在微信公众号图文编辑器**任意光标位置**直接 `Ctrl+V / Cmd+V`。
 - **公众号专用右键高清原图嗅探器**：严格限定仅在 `https://mp.weixin.qq.com/*` 生效，右键即可从 `img[src]`、`data-src`、`svg image` 与 `background-image` 中提取真实资源 URL，自动清理 `&quot;` 转义，并将微信缩略图 `/300`、`/640` 自动升级为 `/0` 无损原图，同时自动归档至「本地图库」。
@@ -17,6 +17,10 @@
 - **微信规范自检 & 一键自动修复**：实时检测 `<script>`、`<style>`、`Base64` 底图、复合 `background-image: linear-gradient(), url()`、`&quot;` 实体、`/300` 或 `/640` 发糊缩略图、非微信外链及 `#1.8 pre` 代码块溢出，支持一键自动修复。
 - **内置 LLM 微信内嵌代码提示词生成器**：勾选画幅比例、动效类型、风格文案与微信硬性约束，一键生成可直接发给 Gemini / ChatGPT / Claude / DeepSeek 的高质量提示词。
 - **本地索引图库**：基于 `chrome.storage.local` + `localStorage` 缓存已上传的 `mmbiz.qpic.cn` 高清原图链接，支持标签检索与一键填入当前选中区块。
+- **海报元素可视化编辑**：支持在画布直接拖拽移动、缩放 SVG 图形与文字，也可在右侧属性面板精确调整位置和尺寸。
+- **图层面板与元素定位**：可浏览、定位、调序、隐藏/恢复及删除 SVG 图层与 HTML 悬浮层；属性面板与画布联动高亮。
+- **独立画布缩放**：支持 50%–150% 编辑视图缩放，不改变导出尺寸；常用画布工具固定显示，长海报编辑时也可快速操作。
+- **微信兼容修复增强**：自动处理更多微信会过滤或显示异常的 HTML/SVG 样式，并改进主海报前的 Logo 悬浮层显示。
 
 ---
 
@@ -33,7 +37,7 @@
 
 ### 安装步骤（30 秒完成）
 
-1. 下载并解压本项目压缩包 `wx-visual-studio-v1.2.0.zip`，得到 `wx-visual-studio/` 文件夹（内含 `manifest.json`）。
+1. 下载并解压本项目压缩包（如 `wx-visual-studio-v1.7.0.zip`），进入内含 `manifest.json` 的 `wx-visual-studio/` 文件夹。
 2. 打开浏览器扩展管理页：
    - Chrome：地址栏输入 `chrome://extensions/`
    - Edge：地址栏输入 `edge://extensions/`
@@ -108,52 +112,9 @@
 
 ---
 
-## LLM 模块与后续升级路径（Roadmap）
+## Roadmap
 
-> 完整架构设计与数据结构详见 [`docs/ROADMAP.md`](./docs/ROADMAP.md)。
-
-当前 **v1.2.0** 已落地 5 个方向的基础能力，接下来的开源迭代将围绕以下五大模块持续演进：
-
-### 路线一：本地图库与索引式组件素材库（Local Indexed Asset & Component Library）
-- **现状（v1.2）**：已实现基于 `chrome.storage.local` 的微信 `/0` 原图 URL 缓存、标签检索与嗅探器自动入库。
-- **下一步（v1.3–v1.4）**：
-  - 引入 **IndexedDB + `manifest.json` 倒排索引**：支持本地文件夹挂载（File System Access API）与离线缩略图缓存。
-  - **本地文件哈希 ↔ 微信 `mmbiz.qpic.cn` 映射表**：同一张本地图片上传过一次后自动记住对应微信 URL，避免重复上传。
-  - **索引式组件模板库**：将常用排版模块（标题样式、数据卡片、产品参数表、节气海报骨架）抽象为独立 JSON/HTML 片段 + 标签索引，支持导入/导出社区模板包。
-
-### 路线二：HTML 素材微信格式合规检查与自动优化引擎（WeChat Compliance Linter & AST Optimizer）
-- **现状（v1.2）**：已支持检测 `<script>`、`<style>`、`Base64`、复合 `background-image`、`&quot;`、`/300|/640`、`#1.8 pre`，并提供基础一键修复。
-- **下一步（v1.3–v1.5）**：
-  - **内置 CSS 内联化引擎（类 `juice`）**：自动把导入 HTML 中的 `<style>` 规则按选择器计算权重并内联到每个元素的 `style=""` 中，彻底告别粘贴丢样式。
-  - **复合背景图自动拆解**：自动识别 `background-image: linear-gradient(...), url(...)`，将渐变层转换为 SVG `<defs><linearGradient>` 遮罩层。
-  - **SVG ID 命名空间隔离**：导入多张 SVG 时自动为 `id` 与 `url(#id)` 加上区块哈希前缀，避免多图混排时渐变/裁切互相串扰。
-  - **微信 `#1.8` 及官方插件规范全量校验**：自动检测 `img` `opacity:0` 覆盖陷阱、缺失 `touchstart+click` 双事件、行高小于字号重叠等问题。
-
-### 路线三：导入 HTML 的高可编辑性改造方案（3-Layer Editable HTML Architecture）
-针对“外部/LLM 导入的 HTML 可编辑性几乎为 0”的痛点，规划三层渐进式编辑架构：
-- **L1 · 智能槽位提取（v1.2 已上线）**：通过 `DOMParser` 自动扫描导入代码中的图片、背景图与文本叶节点，在右侧生成表单控件实时修改。
-- **L2 · 画布直点编辑与协议化槽位（v1.3）**：
-  - 支持在中间手机画布上**双击文字直接 `contenteditable` 编辑**、点击图片直接弹出图库替换框。
-  - 推行轻量开源协议 **`data-wx-editable="text|image|color|link"`** 与 `data-wx-label="主标题"`，配合本插件的 LLM 提示词生成器，让所有新生成的 HTML 天生具备完整的可视化编辑表单。
-- **L3 · 主题色板抽取与轻量 DOM 树大纲（v1.4）**：
-  - 自动扫描导入 HTML 中的所有十六进制/RGB 颜色并归类，提供**一键全局换色**（如把圣诞红一键换成品牌蓝）。
-  - 提供左侧/右侧轻量图层树（隐藏/显示、复制、删除任意子元素），无需阅读源码即可裁剪复杂模板。
-
-### 路线四：LLM 微信内嵌代码提示词生成器与 AI 副驾驶（LLM Prompt Engine & BYOK Copilot）
-- **现状（v1.2）**：已内置可视化提示词生成器弹窗，自动补全所有微信硬性约束与 `data-wx-editable` 标记。
-- **下一步（v1.4–v2.0）**：
-  - **场景模板预设库**：内置节日海报、医疗/科技科普长图、活动倒计时、产品发布对比卡、点击翻页卡等 Prompt 预设。
-  - **BYOK（Bring Your Own Key）直连模式**：允许用户自行填入 OpenAI / Gemini / DeepSeek / 本地 Ollama 接口，在工坊内一键生成 HTML → 自动过一遍合规优化引擎 → 直接插入画布并绑定 L2 可编辑槽位。
-  - **局部对话微调**：选中画布中的某个 HTML 区块，输入“把标题字号放大一点、整体色调改为暖金”，由 LLM 仅做 Diff 级局部改写，不破坏已有图片链接。
-
-### 路线五：SVG 滚动图与零 JS 交互组件家族（SVG Scroll & Interactive Components）
-- **现状（v1.2）**：已新增「横向滑动长图 / 滚动图」组件，支持多图增删排序、单卡宽度（露边提示）、圆角、间距与滑动引导语。
-- **下一步（v1.3–v1.5）**：
-  - **SVG 滑动长图增强模式**：支持纯 `<svg>` 视口裁切模式（防止微信端图片误触放大弹窗）、自定义纵横比（`9:16` / `4:3` / `1:1`）及底部页码指示条。
-  - **更多零 JS 微信交互组件**：
-    - **点击展开 / 抽屉式卡片**（纯 SVG `<animate>` `begin="click+touchstart"`）
-    - **左右对比滑块 / 点击切换前后图**（适合产品对比、前后效果展示）
-    - **竖向无缝长图拼接组件**（自动消除 `line-height` 导致的 1px 白缝）
+v1.7.0 重点完善了海报元素编辑、图层管理、画布缩放和微信兼容修复。后续规划与架构说明见 [`docs/ROADMAP.md`](./docs/ROADMAP.md)。
 
 ---
 
@@ -161,7 +122,7 @@
 
 ```text
 wx-visual-studio/
-├── manifest.json          # Chrome/Edge Manifest V3 配置（v1.2.0）
+├── manifest.json          # Chrome/Edge Manifest V3 配置（v1.7.0）
 ├── background.js          # 公众号右键菜单注册与动态脚本注入
 ├── content_sniffer.js     # mp.weixin.qq.com 专用高清原图 (/0) 嗅探器
 ├── popup.html / popup.js  # 扩展图标弹窗入口

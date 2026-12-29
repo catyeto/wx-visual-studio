@@ -13,6 +13,10 @@ An open-source, VIP-free, local-first visual layout and SVG/HTML poster studio f
 - **LLM prompt generator**: create structured prompts for Gemini, ChatGPT, Claude, or DeepSeek.
 - **WeChat compliance checks**: detect scripts, styles, Base64 images, complex backgrounds, escaped entities, blurry thumbnail URLs, and unsupported external resources.
 - **High-resolution image sniffer**: available only on `mp.weixin.qq.com`; extract `/0` URLs and save them to the local gallery.
+- **Visual poster element editing**: drag and resize SVG graphics and text on the canvas, or fine-tune position and dimensions in the property panel.
+- **Layer panel and element navigation**: locate, reorder, hide/show, and delete SVG layers and floating HTML elements, with synchronized highlighting across the canvas and inspector.
+- **Independent canvas zoom**: zoom the editing view from 50% to 150% without changing export dimensions; keep common canvas tools within reach while editing long posters.
+- **Improved WeChat compatibility fixes**: handle more HTML/SVG styles that WeChat may strip or render incorrectly, including floating logo layers above the main poster.
 - **Privacy**: drafts and gallery data stay in the browser. The project does not contain analytics or a backend.
 
 ## Installation
@@ -46,6 +50,14 @@ The workbench has a component library on the left, a mobile/PC preview in the ce
 4. Edit text and image properties in the right panel.
 5. Run **WeChat Compliance Check** and use **Auto Fix** where available.
 6. Click **Copy Entire Article** or **Copy Selected Block**, place the cursor anywhere in the WeChat editor, and press `Ctrl+V` or `Cmd+V`.
+
+### Edit poster elements and layers
+
+1. Select an imported poster or custom SVG/HTML block.
+2. Drag the highlighted element on the canvas to reposition it; use its resize handle to adjust its size.
+3. Use the property panel for precise position and dimension adjustments.
+4. Open the layer panel to locate, reorder, hide/show, or delete elements. Hidden layers remain available to restore.
+5. Use the canvas zoom controls to change the editing view; zoom does not affect the exported dimensions.
 
 ### Find and reuse WeChat original images
 
@@ -118,7 +130,7 @@ wx-visual-studio/
 
 ## Roadmap
 
-See [docs/ROADMAP.md](./docs/ROADMAP.md) for the detailed project roadmap.
+Version 1.7.0 focuses on poster element editing, layer management, canvas zoom, and WeChat compatibility fixes. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the project roadmap and architecture notes.
 
 ## Contributing
 

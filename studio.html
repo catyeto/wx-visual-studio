@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WeChat Visual Studio · 公众号自由排版工坊 v1.2</title>
+  <meta name="referrer" content="no-referrer" />
+  <title>WeChat Visual Studio · 公众号自由排版工坊 v1.6</title>
   <link rel="stylesheet" href="studio.css" />
 </head>
 <body>
@@ -12,9 +13,11 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <strong>公众号自由排版工坊</strong>
-      <span class="brand-tag">v1.2 · 开源零 VIP</span>
+      <span class="brand-tag">v1.6 · 开源零 VIP</span>
     </div>
     <div class="top-actions">
+      <button id="btnUndo" class="btn ghost small" type="button" title="撤销 (Ctrl+Z)" disabled>↶ 撤销</button>
+      <button id="btnRedo" class="btn ghost small" type="button" title="前进 (Ctrl+Y)" disabled>↷ 前进</button>
       <label class="btn ghost small">
         导入 SVG/HTML/MD
         <input id="importBlockFile" type="file" accept=".svg,.html,.htm,.md,.txt" hidden />
@@ -113,14 +116,31 @@
     <section class="canvas-col">
       <div class="canvas-toolbar">
         <span class="canvas-hint" id="canvasStats">0 个区块</span>
-        <div class="width-switch">
-          <button type="button" class="pill active" data-width="390">手机 390px</button>
-          <button type="button" class="pill" data-width="677">PC 677px</button>
-        </div>
       </div>
 
-      <div class="phone-stage" id="phoneStage" style="max-width:390px;">
+      <!-- 左侧边固定悬浮工具条（不随画布滚动） -->
+      <div class="canvas-float-rail" id="canvasFloatRail">
+        <button type="button" id="btnToggleLayers" class="rail-btn" title="打开悬浮图层管理面板，调整图层上下层级">🗂<span>图层</span></button>
+        <button type="button" id="btnPickElement" class="rail-btn" title="开启后点击画布中任意文字或图形，右侧与图层同步定位（Alt+点击随时拾取）">🎯<span>点选</span></button>
+        <div class="rail-sep"></div>
+        <button type="button" class="rail-btn active" data-width="390" title="切换为手机端排版视图">📱<span>手机</span></button>
+        <button type="button" class="rail-btn" data-width="677" title="切换为电脑端排版视图">💻<span>电脑</span></button>
+      </div>
+
+      <!-- 右下角固定画布缩放控制（百分比缩放，不改变文章实际排版宽度） -->
+      <div class="canvas-zoom-dock" id="canvasZoomDock" title="缩放画布预览比例（仅影响编辑视野，不改变导出尺寸）">
+        <button type="button" id="btnZoomOut" class="zoom-btn" title="缩小画布">−</button>
+        <span id="canvasZoomVal" class="zoom-val">100%</span>
+        <button type="button" id="btnZoomIn" class="zoom-btn" title="放大画布">+</button>
+        <button type="button" id="btnZoomReset" class="zoom-btn reset" title="重置为 100%">重置</button>
+      </div>
+
+      <div class="phone-stage" id="phoneStage" style="max-width:390px;position:relative;">
         <div class="phone-inner" id="canvasList"></div>
+        <div id="canvasHighlightBox" class="canvas-highlight-box" hidden title="拖动框内移动位置，拖动右下角手柄缩放大小">
+          <span id="canvasHighlightTag"></span>
+          <div id="canvasResizeHandle" class="canvas-resize-handle" title="拖拽缩放大小"></div>
+        </div>
       </div>
     </section>
 
@@ -234,6 +254,17 @@
           <textarea id="promptOutput" class="prompt-output" readonly></textarea>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 悬浮图层管理面板（可拖动，调整 SVG 图层上下关系） -->
+  <div id="layerFloatPanel" class="float-panel" hidden>
+    <div id="layerFloatHeader" class="float-panel-header">
+      <span>🗂 图层管理（上层在前 · 可拖动）</span>
+      <button type="button" id="btnCloseLayers" class="modal-close" style="width:22px;height:22px;font-size:14px;">×</button>
+    </div>
+    <div id="layerFloatBody" class="float-panel-body">
+      <div class="empty-tip">请先选中一个包含 SVG 的区块</div>
     </div>
   </div>
 

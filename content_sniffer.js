@@ -24,6 +24,7 @@
 
     if (url.includes('mmbiz.qpic.cn') || url.includes('mmbiz.qlogo.cn')) {
       url = url.replace(/\/(300|640|0)(\?|$)/, '/0$2');
+      url = url.replace(/([?&])from=appmsg(&|$)/gi, (_, p1, p2) => (p1 === '?' && p2 === '&' ? '?' : p2 === '&' ? '&' : '')).replace(/[?&]$/, '');
     }
     return url;
   }
@@ -272,7 +273,7 @@
         copySvgCssBtn.textContent = '复制背景 CSS';
         copySvgCssBtn.style.cssText = 'background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;border-radius:6px;padding:6px 10px;font-size:11.5px;cursor:pointer;';
         copySvgCssBtn.onclick = async () => {
-          await copyText(`background-image:url('${item.hd}');background-size:cover;background-position:center;background-repeat:no-repeat;`);
+          await copyText(`background-image:url(${item.hd});background-size:100% auto;background-position:top center;background-repeat:no-repeat;`);
           showToast('已复制微信兼容 background-image CSS');
         };
         btnRow.appendChild(copySvgCssBtn);
